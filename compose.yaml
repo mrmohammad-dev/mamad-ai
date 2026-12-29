@@ -1,0 +1,25 @@
+name: mamad-ai
+services:
+  web:
+    build: .
+    ports: ["127.0.0.1:3000:3000"]
+    environment:
+      MAMAD_URL: http://ollama:11434
+      MAMAD_DAILY: ${MAMAD_DAILY:-0}
+      MAMAD_DOWNLOAD: ${MAMAD_DOWNLOAD:-1}
+    volumes:
+      - workspace:/data
+    depends_on:
+      - ollama
+    restart: unless-stopped
+  ollama:
+    image: ollama/ollama:0.40.26
+    environment:
+      OLLAMA_NO_CLOUD: "1"
+      OLLAMA_CONTEXT_LENGTH: "8192"
+    volumes:
+      - weights:/root/.ollama
+    restart: unless-stopped
+volumes:
+  workspace:
+  weights:

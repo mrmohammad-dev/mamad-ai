@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#fcfbf9" />
+    <title>Mamad AI</title>
+    <link rel="icon" href="/assets/mark.svg" />
+    <link rel="preload" href="/assets/Vazirmatn.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/assets/style.css" />
+    <script type="module" src="/assets/app.js"></script>
+  </head>
+  <body>
+    <div class="shell">
+      <div class="shade" data-action="toggle"></div>
+      <aside>
+        <div class="brand">
+          <button class="brandname" data-action="new" aria-label="Mamad AI">
+            <img src="/assets/mark.svg" alt="" /><b dir="ltr">Mamad AI</b>
+          </button>
+          <button data-icon="panel" class="icon" title="بستن نوار کناری" data-action="toggle"></button>
+        </div>
+        <button data-action="new" class="primary new-chat"><i data-icon="plus"></i>گفتگوی جدید</button>
+        <nav>
+          <button data-action="models"><i data-icon="grid"></i>مدل‌ها</button>
+          <button data-action="files"><i data-icon="folder"></i>فایل‌های من</button>
+          <button data-action="keys"><i data-icon="key"></i>کلیدهای API</button>
+          <button data-action="usage"><i data-icon="chart"></i>آمار مصرف</button>
+        </nav>
+        <div class="recent">
+          <span>گفتگوهای اخیر</span
+          ><button class="icon" data-icon="search" data-action="search" title="جست‌وجو در گفتگوها"></button>
+        </div>
+        <input id="search" hidden placeholder="جست‌وجوی عنوان..." aria-label="جست‌وجوی عنوان" />
+        <div id="history"></div>
+        <button data-action="account" class="profile">
+          <span class="avatar" data-icon="user"></span>
+          <span class="profile-name"
+            ><b id="name">کاربر مهمان</b><small id="account-hint">ورود یا ساخت حساب</small></span
+          >
+          <i data-icon="left"></i>
+        </button>
+      </aside>
+      <main>
+        <header>
+          <button
+            data-icon="panel"
+            class="icon show-panel"
+            data-action="toggle"
+            title="نمایش نوار کناری"
+          ></button>
+          <div class="model">
+            <button class="selector" data-action="pick" aria-expanded="false">
+              <span id="model-name">انتخاب مدل</span><i data-icon="down"></i>
+            </button>
+            <div id="picker" hidden></div>
+          </div>
+          <button class="connection" data-action="models">
+            <span id="dot"></span><span id="status">بررسی اتصال</span>
+          </button>
+          <div class="rule"></div>
+          <button class="icon" data-icon="tune" title="تنظیمات پاسخ" data-action="settings"></button>
+        </header>
+        <section id="chat" class="fresh">
+          <div id="timeline" tabindex="0"><div id="messages"></div></div>
+          <div class="entry">
+            <div class="welcome">
+              <canvas id="ribbon" width="1000" height="420" aria-hidden="true"></canvas>
+              <h1>چطور می‌تونم کمکت کنم؟</h1>
+            </div>
+            <form id="composer" autocomplete="off">
+              <div id="attached"></div>
+              <textarea
+                id="question"
+                rows="1"
+                maxlength="8000"
+                aria-label="پیام"
+                placeholder="‏پیامت رو اینجا بنویس…"
+                dir="auto"
+              ></textarea>
+              <div class="actions">
+                <button type="button" class="upload" data-action="attach" title="پیوست فایل">
+                  <i data-icon="clip"></i><span>پیوست فایل</span>
+                </button>
+                <button
+                  id="send"
+                  class="send"
+                  data-icon="up"
+                  title="ارسال پیام"
+                  aria-label="ارسال پیام"
+                ></button>
+              </div>
+            </form>
+            <div class="starters">
+              <button data-prompt="idea"><i data-icon="bulb"></i>ایده‌پردازی</button>
+              <button data-prompt="code"><i data-icon="code"></i>کدنویسی</button>
+              <button data-prompt="summary"><i data-icon="lines"></i>خلاصه‌سازی</button>
+              <button data-prompt="translate"><i data-icon="translate"></i>ترجمه</button>
+            </div>
+          </div>
+          <footer>ممکنه Mamad AI اشتباه کنه. اطلاعات مهم رو بررسی کن.</footer>
+        </section>
+      </main>
+    </div>
+    <dialog id="dialog" aria-labelledby="modal-title">
+      <div class="modal-head">
+        <h2 id="modal-title"></h2>
+        <button class="icon" data-icon="close" data-action="close" title="بستن"></button>
+      </div>
+      <div id="modal-body"></div>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+  </body>
+</html>

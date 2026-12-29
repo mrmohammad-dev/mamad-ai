@@ -1,0 +1,7 @@
+*
+!mamad_ai/
+!mamad_ai/**/*.py
+!mamad_ai/static/*
+!README.md
+!pyproject.toml
+**/__pycache__/
