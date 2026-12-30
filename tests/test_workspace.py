@@ -151,6 +151,7 @@ class Workspace(unittest.TestCase):
         fid = c.post("/api/files", files={"file": ("../data.md", raw)}).json()["id"]
         result = events(c.post("/api/chat", json=dict(CHAT, message="آزمايش", file_ids=[fid])))[-1]
         self.assertEqual(result["sources"][0]["name"], "data.md")
+        self.assertIn('[1] "data.md", page 1', self.engine.sent[-1]["messages"][-1]["content"])
         self.assertIn("۲۷۴", self.engine.sent[-1]["messages"][-1]["content"])
         self.assertEqual(c.delete("/api/files/" + fid).status_code, 200)
         self.assertFalse(c.app.state.store.rows("SELECT * FROM chunks"))

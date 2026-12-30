@@ -13,6 +13,22 @@ from tests.test_workspace import REQUEST, Engine
 
 
 class Retrieval(unittest.TestCase):
+    def test_summary_covers_each_selected_document(self):
+        rows = [
+            {"file_id": name, "content": f"report {i}"}
+            for name, count in [("a", 9), ("b", 1), ("c", 1)]
+            for i in range(count)
+        ]
+        for query in ("خلاصه کن", "report"):
+            result = retrieve(rows, query)
+            self.assertEqual({row["file_id"] for row in result}, {"a", "b", "c"})
+
+    def test_only_matching_documents_compete_for_search_slots(self):
+        rows = [{"file_id": "a", "content": "فاکتور"} for _ in range(4)]
+        rows.append({"file_id": "b", "content": "متن دیگر"})
+        self.assertEqual(retrieve(rows, "فاکتور"), rows[:3])
+        self.assertEqual(retrieve(rows, "فاکتور", limit=0), [])
+
     def test_persian_normalization(self):
         self.assertEqual(tokens("هزينه‌ی كالا ۱۲۳"), tokens("هزینهی کالا 123"))
         rows = [{"content": "بخش اول"}, {"content": "شمارهٔ ۳۲۱"}, {"content": "شمارهٔ ١٢٣"}]

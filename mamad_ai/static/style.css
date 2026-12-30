@@ -483,7 +483,7 @@ h1 {
   font-size: clamp(28px, 2.55vw, 38px);
   font-weight: 740;
   line-height: 1.55;
-  letter-spacing: -1.25px;
+  letter-spacing: normal;
   margin-bottom: 30px;
 }
 #composer {
@@ -592,6 +592,14 @@ h1 {
 .starters svg {
   width: 18px;
   height: 18px;
+}
+@media (max-width:760px) {
+  .starters button {
+    min-height: 42px;
+  }
+  #chat footer {
+    visibility: hidden;
+  }
 }
 [data-prompt="idea"] {
   --color: #df8813;

@@ -4,7 +4,9 @@ import io
 import math
 import re
 from collections import Counter
+from collections.abc import Sequence
 from pathlib import Path
+from typing import Any
 
 from fastapi import HTTPException
 from pypdf import PdfReader
@@ -91,14 +93,14 @@ STOP = {
 }
 
 
-def tokens(text):
+def tokens(text: str) -> list[str]:
     text = re.sub(r"[\u064b-\u065f\u200c]", "", text.casefold().translate(TABLE))
     return [t for t in re.findall(r"\w+", text) if t not in STOP]
 
 
-def retrieve(rows, query, limit=3):
-    """BM25 ranking. For generic summaries cover different positions in the text."""
-    if not rows:
+def retrieve(rows: Sequence[dict[str, Any]], query: str, limit: int = 3) -> list[dict[str, Any]]:
+    """Reserve one slot per matching file, then fill by BM25 score."""
+    if not rows or limit <= 0:
         return []
     docs = [Counter(tokens(r["content"])) for r in rows]
     terms = set(tokens(query))
@@ -114,7 +116,23 @@ def retrieve(rows, query, limit=3):
         score = sum(weights[k] * doc[k] * 2.5 / (doc[k] + norm) for k in doc if k in weights)
         if score:
             ranked.append((score, i))
-    indices = [i for _, i in sorted(ranked, key=lambda pair: (-pair[0], pair[1]))[:limit]]
-    if not indices:
-        indices = sorted({round(i * (len(rows) - 1) / max(1, limit - 1)) for i in range(limit)})
-    return [rows[i] for i in indices]
+    candidates = [i for _, i in sorted(ranked, key=lambda pair: (-pair[0], pair[1]))]
+    if not candidates:
+        # A summary often has no lexical matches. Sample across the text first.
+        n = min(len(rows), limit)
+        candidates = [round(i * (len(rows) - 1) / max(1, n - 1)) for i in range(n)]
+        candidates.extend(range(len(rows)))
+    first: dict[str, int] = {}
+    for i in candidates:
+        first.setdefault(rows[i].get("file_id", ""), i)
+        if len(first) == limit:
+            break
+    chosen = list(first.values())
+    for i in candidates:
+        if len(chosen) >= limit:
+            break
+        if i not in chosen:
+            chosen.append(i)
+    if not ranked:
+        chosen.sort()
+    return [rows[i] for i in chosen]

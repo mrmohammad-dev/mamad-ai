@@ -1,12 +1,12 @@
 # Mamad AI
 
-A Persian-first, self-hosted workspace for local language models, built with Python and FastAPI.
+Chat in Persian with a model running on your own machine. Attach up to three documents and open the passages used for each answer.
 
 [راهنمای نصب و استفاده به فارسی](docs/FA.md) · [Sample document](docs/sample-fa.txt)
 
 ![Mamad AI, Persian chat workspace](docs/workspace.png)
 
-Mamad AI connects a right-to-left web interface to your own **Ollama** or **llama.cpp** process. You can stream answers, switch installed models, ask about documents, and call the same models from Python. The frontend, font and illustrations are served locally. The app uses no external inference API. Download the dependencies, runtime and model weights separately.
+Connect **Ollama** or **llama.cpp** to use the browser or the Python API. The interface and fonts ship with the project. Install your runtime and model weights separately. Verify that the runtime is using a local model before sending private files.
 
 ## Quick start
 
@@ -64,7 +64,8 @@ The OpenAI-compatible subset is `GET /v1/models` and `POST /v1/chat/completions`
 - FastAPI serves the UI and both APIs. The inference adapter checks the local model list before forwarding a request. One semaphore bounds concurrent generations. SQLite reserves the daily allowance in a write transaction. Completed web turns are committed together.
 - Each guest starts with a private workspace linked to a 30-day browser cookie. Registering preserves the current workspace. Logging into an existing account abandons guest access. Losing a guest cookie can leave its data on disk. Guest sessions and signup are open to anyone who can reach the app.
 - A local SQLite database stores plaintext chat history, extracted text, source excerpts and usage. Passwords use salted scrypt. Session and API tokens are random and stored as hashes. The usage page distinguishes actual model counts from estimates and uses UTC days.
-- PDF, Markdown and plain text are split into overlapping passages. BM25 with Persian text normalization chooses up to three passages across the selected files. Without a term match the retriever samples across the text. Check the displayed passages against the answer. Deleting a document leaves excerpts in prior turns until those chats are deleted.
+- Switching chats keeps unsent text and attachment selections in that browser tab until reload. A starter adds instructions above your existing text.
+- Search ranks overlapping passages with BM25 after normalizing Persian letters and digits. Each matching file gets one slot before a second passage from the same file. With no matches, the app samples across the selected files. The model receives at most three excerpts. Deleting a file leaves excerpts in prior turns until those chats are deleted.
 - Each upload is limited to 5 MiB, 400,000 extracted characters and 120 PDF pages. Scans require external OCR. A chat request accepts up to three file IDs. The server sends up to six recent turns within a 4,800-character history budget. The runtime's own context length may impose a tighter limit.
 
 ![Actual file question answered by Qwen2.5 0.5B](docs/answer.png)

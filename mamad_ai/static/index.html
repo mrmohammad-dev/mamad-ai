@@ -56,7 +56,7 @@
             <div id="picker" hidden></div>
           </div>
           <button class="connection" data-action="models">
-            <span id="dot"></span><span id="status">بررسی اتصال</span>
+            <span id="dot"></span><span id="status" role="status">بررسی اتصال</span>
           </button>
           <div class="rule"></div>
           <button class="icon" data-icon="tune" title="تنظیمات پاسخ" data-action="settings"></button>
@@ -66,7 +66,7 @@
           <div class="entry">
             <div class="welcome">
               <canvas id="ribbon" width="1000" height="420" aria-hidden="true"></canvas>
-              <h1>چطور می‌تونم کمکت کنم؟</h1>
+              <h1 id="welcome-title">گفت‌وگو با مدل محلی</h1>
             </div>
             <form id="composer" autocomplete="off">
               <div id="attached"></div>
@@ -75,7 +75,7 @@
                 rows="1"
                 maxlength="8000"
                 aria-label="پیام"
-                placeholder="‏پیامت رو اینجا بنویس…"
+                placeholder="سؤالت رو بنویس یا یک فایل پیوست کن…"
                 dir="auto"
               ></textarea>
               <div class="actions">
@@ -92,13 +92,13 @@
               </div>
             </form>
             <div class="starters">
-              <button data-prompt="idea"><i data-icon="bulb"></i>ایده‌پردازی</button>
-              <button data-prompt="code"><i data-icon="code"></i>کدنویسی</button>
-              <button data-prompt="summary"><i data-icon="lines"></i>خلاصه‌سازی</button>
-              <button data-prompt="translate"><i data-icon="translate"></i>ترجمه</button>
+              <button data-prompt="idea"><i data-icon="bulb"></i>مقایسهٔ گزینه‌ها</button>
+              <button data-prompt="code"><i data-icon="code"></i>بررسی کد</button>
+              <button data-prompt="summary"><i data-icon="lines"></i><span>خلاصهٔ متن</span></button>
+              <button data-prompt="translate"><i data-icon="translate"></i>ترجمهٔ انگلیسی</button>
             </div>
           </div>
-          <footer>ممکنه Mamad AI اشتباه کنه. اطلاعات مهم رو بررسی کن.</footer>
+          <footer>برای رفتن به خط بعد، <bdi>Shift + Enter</bdi> رو بزن.</footer>
         </section>
       </main>
     </div>

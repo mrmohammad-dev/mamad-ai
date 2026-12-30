@@ -16,6 +16,9 @@ const state = {
   pull: null,
 };
 const mobile = matchMedia("(max-width:760px)");
+// Drafts belong to this tab only. A null key is the unsent new conversation.
+const drafts = new Map();
+let navigation = 0;
 let toastTimer;
 let page = "";
 const defaults = { temperature: 0.65, max_tokens: 768 };
@@ -27,10 +30,10 @@ try {
   }
 } catch {}
 const prompts = {
-  idea: "برای یک کسب‌وکار کوچک و کم‌هزینه سه ایده پیشنهاد بده و اولین قدم هر کدوم رو توضیح بده.",
-  code: "یک تابع پایتون بنویس که کلمه‌های تکراری یک متن رو بشماره. یک مثال و تست هم براش بنویس.",
-  summary: "این متن رو در سه نکته خلاصه کن.\n\n",
-  translate: "متن زیر رو به انگلیسی روان ترجمه کن.\n\n",
+  idea: "مزایا، هزینه و ریسک هر گزینه رو مقایسه کن.",
+  code: "این کد رو بررسی کن. اگر خطایی پیدا کردی، با یک ورودی نمونه نشون بده.",
+  summary: "نکته‌های اصلی متن رو در سه بند کوتاه بنویس.",
+  translate: "این متن رو با حفظ لحن و نام‌های خاص به انگلیسی ترجمه کن.",
 };
 function toast(message) {
   if (dialog.open) {
@@ -202,18 +205,32 @@ function resize() {
   question.style.height = "auto";
   question.style.height = Math.min(innerHeight * 0.22, question.scrollHeight) + "px";
 }
+function switchConversation(id) {
+  if (question.value || state.attached.length) {
+    drafts.set(state.chat, { text: question.value, files: [...state.attached] });
+  } else drafts.delete(state.chat);
+  state.chat = id;
+  const saved = drafts.get(id);
+  question.value = saved?.text || "";
+  state.attached = (saved?.files || []).filter((file) => state.files.some((f) => f.id === file.id));
+  drawFiles();
+  resize();
+}
 function fresh() {
   if (locked()) return;
+  if (state.chat === null && (question.value || state.attached.length)) {
+    if (!confirm("متن و پیوست‌های پیش‌نویس فعلی پاک بشن؟")) return;
+    question.value = "";
+    state.attached = [];
+  }
+  navigation++;
   hidePanel();
   close();
-  state.chat = null;
   $("#chat").className = "fresh";
   $("#messages").replaceChildren();
-  question.value = "";
-  state.attached = [];
-  drawFiles();
+  switchConversation(null);
   drawHistory();
-  resize();
+  question.focus();
 }
 function renderSources(refs) {
   return refs
@@ -264,11 +281,14 @@ function finish(el, text, refs = [], info = "") {
 }
 async function thread(id) {
   if (locked()) return;
+  const ticket = ++navigation;
   const chat = await api("chats/" + id);
-  if (locked()) return;
-  fresh();
-  state.chat = id;
+  if (ticket !== navigation || locked()) return;
+  hidePanel();
+  close();
+  $("#messages").replaceChildren();
   $("#chat").className = "";
+  switchConversation(id);
   if (state.models.some((m) => m.id === chat.model)) select(chat.model);
   for (const m of chat.messages) message(m.role, m.content, m.model, m.sources);
   drawHistory();
@@ -425,6 +445,7 @@ async function send() {
     return;
   }
   const model = state.model;
+  navigation++;
   state.controller = new AbortController();
   busy(true);
   const data = {
@@ -459,6 +480,7 @@ async function send() {
       state.controller.signal,
     );
     if (!result) throw Error("پاسخ کامل دریافت نشد.");
+    drafts.delete(state.chat);
     state.chat = result.id;
     finish(el, output, result.sources, result.finish === "length" ? "سقف توکن" : "");
     if (timeline.scrollTop + timeline.clientHeight >= timeline.scrollHeight - 220)
@@ -481,6 +503,14 @@ async function send() {
 }
 
 function drawFiles() {
+  const count = state.attached.length;
+  $("#welcome-title").textContent = count
+    ? count === 1
+      ? "سؤال از فایل پیوست"
+      : "مقایسهٔ " + fa(count) + " فایل"
+    : "گفت‌وگو با مدل محلی";
+  question.placeholder = count ? "از متن فایل‌های انتخاب‌شده بپرس…" : "سؤالت رو بنویس یا یک فایل پیوست کن…";
+  $('[data-prompt="summary"] span').textContent = count ? "خلاصهٔ پیوست‌ها" : "خلاصهٔ متن";
   $("#attached").innerHTML = state.attached
     .map((f) =>
       button(
@@ -790,6 +820,7 @@ const actions = {
       await api("chats/" + id, "DELETE");
       close();
       if (id === state.chat) fresh();
+      drafts.delete(id);
       await history();
     });
   },
@@ -822,7 +853,17 @@ document.addEventListener("click", (e) => {
   }
   if (!el) return;
   if (el.dataset.prompt) {
-    question.value = prompts[el.dataset.prompt];
+    const key = el.dataset.prompt;
+    const prefix =
+      key === "summary" && state.attached.length
+        ? "هر فایل پیوست رو جداگانه خلاصه کن و کنار هر نکته شمارهٔ منبع رو بنویس."
+        : prompts[key];
+    const text = question.value;
+    if (!text.startsWith(prefix)) {
+      const next = prefix + "\n\n" + text;
+      if (next.length > question.maxLength) return toast("برای افزودن راهنما، پیام رو کمی کوتاه‌تر کن.");
+      question.value = next;
+    }
     resize();
     question.focus();
     return;
